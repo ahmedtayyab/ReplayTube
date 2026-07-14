@@ -121,23 +121,51 @@ function renderList(data) {
     li.className = "item";
 
     const link = document.createElement("a");
+    link.className = "item-link";
     link.href = video.url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = video.title;
+
+    const thumb = document.createElement("img");
+    thumb.className = "thumb";
+    thumb.src = `https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`;
+    thumb.alt = "";
+    thumb.loading = "lazy";
+    thumb.width = 96;
+    thumb.height = 54;
+    thumb.addEventListener("error", () => {
+      if (thumb.dataset.fallback === "1") {
+        thumb.classList.add("thumb-missing");
+        return;
+      }
+      thumb.dataset.fallback = "1";
+      thumb.src = `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
+    });
+
+    const body = document.createElement("div");
+    body.className = "item-body";
+
+    const title = document.createElement("span");
+    title.className = "item-title";
+    title.textContent = video.title;
 
     const meta = document.createElement("div");
     meta.className = "meta";
 
-    const badge = document.createElement("span");
-    badge.className = "badge";
-    badge.textContent = `${video.count}×`;
+    const plays = document.createElement("span");
+    plays.className = "plays";
+    plays.textContent =
+      video.count === 1
+        ? "Played 1 time"
+        : `Played ${video.count} times`;
 
     const dates = document.createElement("span");
     dates.textContent = `Last: ${formatDate(video.lastWatchedAt)}`;
 
-    meta.append(badge, dates);
-    li.append(link, meta);
+    meta.append(plays, dates);
+    body.append(title, meta);
+    link.append(thumb, body);
+    li.appendChild(link);
     rewatchList.appendChild(li);
   }
 }
