@@ -1,18 +1,19 @@
 # ReplayTube
 
-**Version 0.2.0**
+**Version 0.3.0**
 
 Chrome extension that shows which YouTube videos **you** rewatched — with thumbnails, titles, clickable links, and how many times you played them — filtered by the last X days / months / year.
 
-All watch data is stored **only on your device**. Nothing is uploaded.
+All watch data is stored **only on your device**. Nothing is uploaded. No server. Free to run.
 
-**Built by [Ahmad Tayyab](https://github.com/ahmedtayyab)**
+**Built by [Ahmad Tayyab](https://github.com/ahmedtayyab)** · [Follow on GitHub](https://github.com/ahmedtayyab)
 
 ## Features
 
 - Opt-in local tracking (off by default)
 - First-run guide explaining how watches are saved (reopen via **How it works**)
-- Rewatch list with **thumbnail**, **title**, **clickable link**, and **Played N times**
+- Popup rewatch list with **thumbnail**, **title**, **clickable link**, and **Played N times**
+- **Full local dashboard** (new tab) for longer history: search, sort, filters, pagination
 - Time filters: last 7 / 30 / 90 days, 6 months, 1 year, or all tracked time
 - Loop / full-replay counting when a video finishes and starts again
 - Honest coverage note when less history is available than the filter you picked
@@ -22,8 +23,20 @@ All watch data is stored **only on your device**. Nothing is uploaded.
 1. Install the extension and open the popup — a **first-run guide** explains privacy, when watches are saved, loops, and filters.
 2. Tap **Got it — turn on tracking** (or enable **Track my YouTube watches**). Data stays on your device only.
 3. From that moment on, ReplayTube privately logs videos you open on YouTube into local Chrome storage.
-4. Open the popup to see rewatched videos (played more than once) with thumbnail, title, link, and play count.
+4. Open the popup for a quick rewatch list, or click **Open full dashboard** for a searchable longer list (still 100% local).
 5. If you ask for a longer range than has been tracked yet, it tells you how much local data is available.
+
+### Local dashboard
+
+Opens as a normal extension page in a new tab (no website hosting). It reads the same on-device data as the popup and supports:
+
+- Search by title
+- Rewatches only **or** all tracked videos
+- Sort by most played, last watched, or title
+- Time range filters
+- Pagination (50 videos per page)
+- Thumbnails, play counts, and clickable links
+- Credit + **Follow on GitHub** for [Ahmad Tayyab](https://github.com/ahmedtayyab)
 
 ReplayTube does **not** read YouTube’s official watch history page or use the YouTube Data API. It only records when you open a video while tracking is enabled.
 
@@ -108,5 +121,6 @@ extension/
   content/watch-tracker.js
   lib/storage.js
   popup/
+  dashboard/
   icons/
 ```

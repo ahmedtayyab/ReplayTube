@@ -333,6 +333,26 @@ body {
   filter: brightness(1.05);
 }
 
+.btn-dashboard {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-dashboard:hover {
+  border-color: #3d4b5c;
+  color: #ffb199;
+}
+
 .linkish {
   display: block;
   width: 100%;

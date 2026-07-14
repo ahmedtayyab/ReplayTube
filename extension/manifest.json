@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ReplayTube",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "See which YouTube videos you rewatched. All data stays on your device. Built by Ahmad Tayyab.",
   "permissions": ["storage"],
   "host_permissions": [

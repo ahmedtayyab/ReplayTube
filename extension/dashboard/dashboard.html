@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ReplayTube Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <div class="brand-block">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <div>
+              <h1>ReplayTube</h1>
+              <p class="tagline">Full rewatch history — saved only on this device</p>
+            </div>
+          </div>
+        </div>
+        <aside class="creator">
+          <p class="built-by">
+            Built by <strong>Ahmad Tayyab</strong>
+          </p>
+          <div class="creator-actions">
+            <a
+              class="github-link"
+              href="https://github.com/ahmedtayyab"
+              target="_blank"
+              rel="noopener noreferrer"
+              >github.com/ahmedtayyab</a
+            >
+            <a
+              class="follow-btn"
+              href="https://github.com/ahmedtayyab"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Follow on GitHub</a
+            >
+          </div>
+        </aside>
+      </header>
+
+      <section class="toolbar" aria-label="Filters">
+        <label class="field grow">
+          <span>Search</span>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search by video title…"
+            autocomplete="off"
+          />
+        </label>
+
+        <label class="field">
+          <span>Time range</span>
+          <select id="rangeSelect">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="180">Last 6 months</option>
+            <option value="365">Last year</option>
+            <option value="all">All tracked time</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Show</span>
+          <select id="modeSelect">
+            <option value="rewatches" selected>Rewatches only (2+ plays)</option>
+            <option value="all">All tracked videos</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Sort by</span>
+          <select id="sortSelect">
+            <option value="plays" selected>Most played</option>
+            <option value="recent">Last watched</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </label>
+      </section>
+
+      <p id="coverageNote" class="coverage" role="status"></p>
+      <p id="statsLine" class="stats"></p>
+
+      <section class="results" aria-live="polite">
+        <ul id="videoList" class="list"></ul>
+        <p id="emptyState" class="empty hidden"></p>
+      </section>
+
+      <nav id="pagination" class="pagination hidden" aria-label="Pages">
+        <button id="prevPage" type="button">Previous</button>
+        <span id="pageLabel"></span>
+        <button id="nextPage" type="button">Next</button>
+      </nav>
+
+      <footer class="footer">
+        <p>
+          Local-only dashboard · no cloud · no account · free forever for users
+        </p>
+        <p>
+          Built by
+          <a
+            href="https://github.com/ahmedtayyab"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Ahmad Tayyab</a
+          >
+          ·
+          <a
+            class="follow-inline"
+            href="https://github.com/ahmedtayyab"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Follow on GitHub</a
+          >
+        </p>
+      </footer>
+    </div>
+
+    <script type="module" src="dashboard.js"></script>
+  </body>
+</html>

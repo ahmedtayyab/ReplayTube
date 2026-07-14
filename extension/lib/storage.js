@@ -136,9 +136,11 @@ export async function getRewatches(rangeMs) {
     }
   }
 
-  const rewatches = [...byVideo.values()]
-    .filter((v) => v.count >= 2)
-    .sort((a, b) => b.count - a.count || b.lastWatchedAt - a.lastWatchedAt);
+  const videos = [...byVideo.values()].sort(
+    (a, b) => b.count - a.count || b.lastWatchedAt - a.lastWatchedAt
+  );
+
+  const rewatches = videos.filter((v) => v.count >= 2);
 
   const requestedFullCoverage =
     availableFrom != null && availableFrom <= rangeStart;
@@ -148,6 +150,7 @@ export async function getRewatches(rangeMs) {
       : requestedFullCoverage;
 
   return {
+    videos,
     rewatches,
     totalWatchEvents: inRange.length,
     uniqueVideos: byVideo.size,

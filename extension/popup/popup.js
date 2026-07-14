@@ -8,6 +8,7 @@ const onboarding = document.getElementById("onboarding");
 const mainUi = document.getElementById("mainUi");
 const dismissOnboarding = document.getElementById("dismissOnboarding");
 const showOnboarding = document.getElementById("showOnboarding");
+const openDashboard = document.getElementById("openDashboard");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ONBOARDING_KEY = "onboardingDismissed";
@@ -194,6 +195,12 @@ dismissOnboarding.addEventListener("click", async () => {
 
 showOnboarding.addEventListener("click", () => {
   showWelcome(true, { firstVisit: false });
+});
+
+openDashboard.addEventListener("click", () => {
+  chrome.tabs.create({
+    url: chrome.runtime.getURL("dashboard/dashboard.html"),
+  });
 });
 
 trackingToggle.addEventListener("change", async () => {
