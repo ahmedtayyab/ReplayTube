@@ -13,6 +13,53 @@ All watch data is stored **only on your device**. Nothing is uploaded.
 3. Open the popup to see videos watched **more than once** in your chosen time range.
 4. If you ask for a longer range than has been tracked yet, it tells you how much local data is available.
 
+ReplayTube does **not** read YouTube’s official watch history page or use the YouTube Data API. It only records when you open a video while tracking is enabled.
+
+## Prerequisites
+
+- A Chromium-based browser that supports Manifest V3 extensions (e.g. Chrome)
+- This extension loaded (unpacked or installed)
+- **Track my YouTube watches** turned **on** in the popup
+- You open videos on `youtube.com` in a normal browser tab
+
+You do **not** need:
+
+- YouTube Premium
+- A ReplayTube account
+- An API key
+- YouTube watch history to be enabled
+
+## YouTube settings (pause history, etc.)
+
+| Setting | Effect on ReplayTube |
+| --- | --- |
+| Pause watch history **on** | YouTube stops saving *its* history. **ReplayTube still works** — it logs separately on your device. |
+| Pause watch history **off** | Unrelated to ReplayTube; YouTube keeps its own history as usual. |
+| Signed out of Google | Still works on YouTube watch pages (video ID / title are read from the page). |
+| Incognito / Private window | Watches are **not** logged unless you explicitly allow the extension in Incognito. |
+| Cleared extension data / uninstalled | Local ReplayTube history is deleted. |
+
+**Pause history can be on or off** — either is fine for ReplayTube.
+
+## Privacy & concerns
+
+### What ReplayTube does
+
+- Tracking is **off by default** (opt-in).
+- Stores watch events in `chrome.storage.local` on **this browser profile only**.
+- No server, no upload, no sync to ReplayTube, no analytics built into the app.
+- Permissions are limited to YouTube pages and local storage (needed to detect watches and save them).
+
+### What you should know
+
+- Anyone with access to the **same Chrome profile** on that device can open the popup and see your rewatch list.
+- The extension can see which **YouTube** pages you open while it is installed and enabled — not Gmail, Drive, or other Google products beyond YouTube’s site.
+- Data does **not** cover watches from before you opted in (or while tracking was off).
+- Same video within ~30 minutes is treated as one watch session (refreshes don’t inflate rewatch counts).
+- This is a personal tool for **your** watches only — it cannot and does not view anyone else’s history.
+
+If you want maximum privacy: keep tracking off when not needed, use a dedicated Chrome profile, and don’t enable the extension in Incognito unless you intend to log those watches.
+
 ## Load in Chrome (unpacked)
 
 1. Open `chrome://extensions`
@@ -21,12 +68,6 @@ All watch data is stored **only on your device**. Nothing is uploaded.
 4. Select the `extension` folder in this repo
 5. Pin ReplayTube, open the popup, and turn on **Track my YouTube watches**
 6. Watch YouTube as usual — rewatches will appear after you revisit videos
-
-## Privacy
-
-- Tracking is **off by default** (opt-in).
-- Data never leaves your browser / machine.
-- No account, no server, no analytics.
 
 ## Project layout
 
