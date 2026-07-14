@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ReplayTube</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1>ReplayTube</h1>
+      </div>
+      <p class="tagline">Your rewatches, on your device</p>
+    </header>
+
+    <section class="privacy" aria-label="Privacy">
+      <p>
+        Watch data is saved <strong>only on this device</strong>. Nothing is
+        uploaded, synced, or shared.
+      </p>
+    </section>
+
+    <section class="opt-in">
+      <label class="toggle-row" for="trackingToggle">
+        <span class="toggle-copy">
+          <span class="toggle-title">Track my YouTube watches</span>
+          <span class="toggle-hint">Starts from the moment you turn this on</span>
+        </span>
+        <input id="trackingToggle" type="checkbox" />
+      </label>
+    </section>
+
+    <section class="controls">
+      <label class="field" for="rangeSelect">
+        <span>Show rewatches from</span>
+        <select id="rangeSelect">
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="180">Last 6 months</option>
+          <option value="365">Last year</option>
+          <option value="all">All tracked time</option>
+        </select>
+      </label>
+    </section>
+
+    <p id="coverageNote" class="coverage" role="status"></p>
+
+    <section class="results" aria-live="polite">
+      <div class="results-header">
+        <h2>Rewatched videos</h2>
+        <span id="resultCount" class="count"></span>
+      </div>
+      <ul id="rewatchList" class="list"></ul>
+      <p id="emptyState" class="empty hidden"></p>
+    </section>
+
+    <footer class="credit">
+      Built by
+      <a
+        href="https://github.com/ahmedtayyab"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Ahmad Tayyab</a
+      >
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
