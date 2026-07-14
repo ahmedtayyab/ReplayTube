@@ -4,8 +4,13 @@ const coverageNote = document.getElementById("coverageNote");
 const rewatchList = document.getElementById("rewatchList");
 const emptyState = document.getElementById("emptyState");
 const resultCount = document.getElementById("resultCount");
+const onboarding = document.getElementById("onboarding");
+const mainUi = document.getElementById("mainUi");
+const dismissOnboarding = document.getElementById("dismissOnboarding");
+const showOnboarding = document.getElementById("showOnboarding");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const ONBOARDING_KEY = "onboardingDismissed";
 
 function rangeToMs(value) {
   if (value === "all") return Infinity;
@@ -37,6 +42,28 @@ function send(type, payload = {}) {
   });
 }
 
+async function getOnboardingDismissed() {
+  const data = await chrome.storage.local.get(ONBOARDING_KEY);
+  return Boolean(data[ONBOARDING_KEY]);
+}
+
+async function setOnboardingDismissed(dismissed) {
+  await chrome.storage.local.set({ [ONBOARDING_KEY]: Boolean(dismissed) });
+}
+
+function showWelcome(showTips, { firstVisit = false } = {}) {
+  if (showTips) {
+    onboarding.classList.remove("hidden");
+    mainUi.classList.add("hidden");
+    dismissOnboarding.textContent = firstVisit
+      ? "Got it — turn on tracking"
+      : "Got it";
+  } else {
+    onboarding.classList.add("hidden");
+    mainUi.classList.remove("hidden");
+  }
+}
+
 function renderCoverage(data) {
   coverageNote.classList.remove("warn", "ok");
 
@@ -48,7 +75,8 @@ function renderCoverage(data) {
   }
 
   if (!data.availableFrom) {
-    coverageNote.textContent = "Tracking is on. No watches recorded yet.";
+    coverageNote.textContent =
+      "Tracking is on. Open any YouTube video — it is saved within about a second.";
     return;
   }
 
@@ -72,7 +100,7 @@ function renderList(data) {
 
   if (!data.trackingEnabled) {
     emptyState.textContent =
-      "Enable tracking above, then watch YouTube as usual. Rewatches will appear here.";
+      "Enable tracking above, then watch YouTube as usual. Videos watched more than once will appear here.";
     emptyState.classList.remove("hidden");
     return;
   }
@@ -80,8 +108,8 @@ function renderList(data) {
   if (!items.length) {
     const hasAny = data.totalWatchEvents > 0;
     emptyState.textContent = hasAny
-      ? "No rewatches in this range yet — only videos watched more than once are listed."
-      : "No watches recorded yet. Open some YouTube videos after enabling tracking.";
+      ? `Tracked ${data.uniqueVideos} video${data.uniqueVideos === 1 ? "" : "s"} (${data.totalWatchEvents} playthroughs) — none watched more than once in this range yet.`
+      : "No watches recorded yet. Open a YouTube video (or let a looped one finish) after enabling tracking.";
     emptyState.classList.remove("hidden");
     return;
   }
@@ -124,6 +152,22 @@ async function refresh() {
   renderList(data);
 }
 
+dismissOnboarding.addEventListener("click", async () => {
+  const wasFirstVisit = !(await getOnboardingDismissed());
+  await setOnboardingDismissed(true);
+  showWelcome(false);
+  if (wasFirstVisit && !trackingToggle.checked) {
+    trackingToggle.checked = true;
+    trackingToggle.dispatchEvent(new Event("change"));
+  } else {
+    await refresh();
+  }
+});
+
+showOnboarding.addEventListener("click", () => {
+  showWelcome(true, { firstVisit: false });
+});
+
 trackingToggle.addEventListener("change", async () => {
   trackingToggle.disabled = true;
   try {
@@ -144,7 +188,14 @@ rangeSelect.addEventListener("change", () => {
   });
 });
 
-refresh().catch((error) => {
-  coverageNote.textContent = error.message;
-  coverageNote.classList.add("warn");
-});
+(async () => {
+  try {
+    const dismissed = await getOnboardingDismissed();
+    showWelcome(!dismissed, { firstVisit: !dismissed });
+    await refresh();
+  } catch (error) {
+    showWelcome(false);
+    coverageNote.textContent = error.message;
+    coverageNote.classList.add("warn");
+  }
+})();

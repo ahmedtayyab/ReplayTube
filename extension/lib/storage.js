@@ -4,7 +4,8 @@ const STORAGE_KEYS = {
   watches: "watches",
 };
 
-const SESSION_GAP_MS = 30 * 60 * 1000; // same video within 30 min = one watch session
+const SESSION_GAP_MS = 5 * 1000; // ignore duplicate open signals within 5s (SPA / remount)
+const LOOP_GAP_MS = 2 * 1000; // ignore duplicate loop signals a few ms apart
 const MAX_WATCHES = 20000;
 
 export async function getSettings() {
@@ -35,7 +36,13 @@ export async function getWatches() {
   return Array.isArray(data.watches) ? data.watches : [];
 }
 
-export async function recordWatch({ videoId, title, url, watchedAt = Date.now() }) {
+export async function recordWatch({
+  videoId,
+  title,
+  url,
+  watchedAt = Date.now(),
+  source = "navigate",
+}) {
   if (!videoId) return { recorded: false, reason: "missing_video_id" };
 
   const settings = await getSettings();
@@ -45,14 +52,32 @@ export async function recordWatch({ videoId, title, url, watchedAt = Date.now() 
 
   const watches = await getWatches();
   const lastSame = [...watches].reverse().find((w) => w.videoId === videoId);
+  const isLoop = source === "loop";
+  const isTitleUpdate = source === "title_update";
 
-  if (lastSame && watchedAt - lastSame.watchedAt < SESSION_GAP_MS) {
-    // Refresh / seek / SPA remount — update title if we learned a better one
-    if (title && title !== lastSame.title) {
+  if (isTitleUpdate) {
+    if (lastSame && title && title !== lastSame.title) {
       lastSame.title = title;
       await chrome.storage.local.set({ [STORAGE_KEYS.watches]: watches });
+      return { recorded: false, reason: "title_updated" };
     }
-    return { recorded: false, reason: "same_session" };
+    return { recorded: false, reason: "title_noop" };
+  }
+
+  if (lastSame) {
+    const gap = watchedAt - lastSame.watchedAt;
+
+    if (isLoop) {
+      if (gap < LOOP_GAP_MS) {
+        return { recorded: false, reason: "loop_debounce" };
+      }
+    } else if (gap < SESSION_GAP_MS) {
+      if (title && title !== lastSame.title) {
+        lastSame.title = title;
+        await chrome.storage.local.set({ [STORAGE_KEYS.watches]: watches });
+      }
+      return { recorded: false, reason: "same_session" };
+    }
   }
 
   watches.push({
@@ -60,6 +85,7 @@ export async function recordWatch({ videoId, title, url, watchedAt = Date.now() 
     title: title || `Video ${videoId}`,
     url: url || `https://www.youtube.com/watch?v=${videoId}`,
     watchedAt,
+    source: isLoop ? "loop" : "navigate",
   });
 
   while (watches.length > MAX_WATCHES) {
@@ -67,7 +93,7 @@ export async function recordWatch({ videoId, title, url, watchedAt = Date.now() 
   }
 
   await chrome.storage.local.set({ [STORAGE_KEYS.watches]: watches });
-  return { recorded: true };
+  return { recorded: true, source: isLoop ? "loop" : "navigate" };
 }
 
 /**

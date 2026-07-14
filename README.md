@@ -8,12 +8,24 @@ All watch data is stored **only on your device**. Nothing is uploaded.
 
 ## How it works
 
-1. You install the extension and **opt in** to tracking.
-2. From that moment on, ReplayTube privately logs videos you open on YouTube into local Chrome storage.
-3. Open the popup to see videos watched **more than once** in your chosen time range.
-4. If you ask for a longer range than has been tracked yet, it tells you how much local data is available.
+1. You install the extension and open the popup — a **first-run guide** explains privacy, when watches are saved, loops, and filters. You can reopen it anytime via **How it works**.
+2. **Opt in** to tracking (off by default). Data stays on your device only.
+3. From that moment on, ReplayTube privately logs videos you open on YouTube into local Chrome storage.
+4. Open the popup to see videos watched **more than once** in your chosen time range.
+5. If you ask for a longer range than has been tracked yet, it tells you how much local data is available.
 
 ReplayTube does **not** read YouTube’s official watch history page or use the YouTube Data API. It only records when you open a video while tracking is enabled.
+
+### When a watch is saved
+
+| Action | When it counts |
+| --- | --- |
+| Open / click a video | Within about **1 second** of opening |
+| Open the same video again | Counts again if more than **~5 seconds** since the last saved open |
+| Refresh spam within ~5 seconds | Does **not** add extra watches |
+| Loop / full replay | Counts when the video **finishes and starts again** |
+
+**Looped videos count too.** If you put a video on Loop and let it play through again (for example a cover you listen to for hours), each completed playthrough is recorded as another watch — not just the first open.
 
 ## Prerequisites
 
@@ -55,7 +67,9 @@ You do **not** need:
 - Anyone with access to the **same Chrome profile** on that device can open the popup and see your rewatch list.
 - The extension can see which **YouTube** pages you open while it is installed and enabled — not Gmail, Drive, or other Google products beyond YouTube’s site.
 - Data does **not** cover watches from before you opted in (or while tracking was off).
-- Same video within ~30 minutes is treated as one watch session (refreshes don’t inflate rewatch counts).
+- Same video re-opened within ~5 seconds is treated as one open (SPA remounts / double signals won’t inflate counts).
+- Opening the same video again after that, or finishing a looped playthrough, counts as another watch.
+- **Loops / full replays:** when the player finishes and starts the same video again, that playthrough is counted.
 - This is a personal tool for **your** watches only — it cannot and does not view anyone else’s history.
 
 If you want maximum privacy: keep tracking off when not needed, use a dedicated Chrome profile, and don’t enable the extension in Incognito unless you intend to log those watches.

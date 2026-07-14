@@ -15,46 +15,92 @@
       <p class="tagline">Your rewatches, on your device</p>
     </header>
 
-    <section class="privacy" aria-label="Privacy">
-      <p>
-        Watch data is saved <strong>only on this device</strong>. Nothing is
-        uploaded, synced, or shared.
+    <section id="onboarding" class="onboarding hidden" aria-label="Getting started">
+      <h2>Welcome — here’s how it works</h2>
+      <ol class="onboarding-steps">
+        <li>
+          <strong>Opt in first.</strong> Tracking is off until you turn on
+          “Track my YouTube watches.” Data is saved
+          <strong>only on this device</strong> — nothing is uploaded.
+        </li>
+        <li>
+          <strong>Watches save when you open a video</strong> (within about a
+          second). Opening the same video again after ~5 seconds counts as
+          another watch. Refresh spam within 5 seconds does not.
+        </li>
+        <li>
+          <strong>Loops count after a full playthrough.</strong> If you leave
+          Loop on, each time the video finishes and starts again is another
+          watch — great for covers you listen to for hours.
+        </li>
+        <li>
+          <strong>This list shows rewatches only</strong> (videos watched more
+          than once). Filter by the last 7 / 30 / 90 days, 6 months, year, or
+          all tracked time.
+        </li>
+        <li>
+          <strong>No history before today.</strong> ReplayTube starts from when
+          you opt in. YouTube’s “Pause watch history” can be on or off — it
+          doesn’t affect this extension.
+        </li>
+      </ol>
+      <p class="onboarding-note">
+        Tip: keep this tab of tips until you’ve tried it once. You can reopen
+        them anytime with “How it works.”
       </p>
+      <button id="dismissOnboarding" type="button" class="btn-primary">
+        Got it — turn on tracking
+      </button>
     </section>
 
-    <section class="opt-in">
-      <label class="toggle-row" for="trackingToggle">
-        <span class="toggle-copy">
-          <span class="toggle-title">Track my YouTube watches</span>
-          <span class="toggle-hint">Starts from the moment you turn this on</span>
-        </span>
-        <input id="trackingToggle" type="checkbox" />
-      </label>
-    </section>
+    <section id="mainUi" class="main-ui">
+      <section class="privacy" aria-label="Privacy">
+        <p>
+          Watch data is saved <strong>only on this device</strong>. Nothing is
+          uploaded, synced, or shared.
+        </p>
+      </section>
 
-    <section class="controls">
-      <label class="field" for="rangeSelect">
-        <span>Show rewatches from</span>
-        <select id="rangeSelect">
-          <option value="7">Last 7 days</option>
-          <option value="30" selected>Last 30 days</option>
-          <option value="90">Last 90 days</option>
-          <option value="180">Last 6 months</option>
-          <option value="365">Last year</option>
-          <option value="all">All tracked time</option>
-        </select>
-      </label>
-    </section>
+      <section class="opt-in">
+        <label class="toggle-row" for="trackingToggle">
+          <span class="toggle-copy">
+            <span class="toggle-title">Track my YouTube watches</span>
+            <span class="toggle-hint"
+              >Starts from the moment you turn this on</span
+            >
+          </span>
+          <input id="trackingToggle" type="checkbox" />
+        </label>
+      </section>
 
-    <p id="coverageNote" class="coverage" role="status"></p>
+      <section class="controls">
+        <label class="field" for="rangeSelect">
+          <span>Show rewatches from</span>
+          <select id="rangeSelect">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="180">Last 6 months</option>
+            <option value="365">Last year</option>
+            <option value="all">All tracked time</option>
+          </select>
+        </label>
+      </section>
 
-    <section class="results" aria-live="polite">
-      <div class="results-header">
-        <h2>Rewatched videos</h2>
-        <span id="resultCount" class="count"></span>
-      </div>
-      <ul id="rewatchList" class="list"></ul>
-      <p id="emptyState" class="empty hidden"></p>
+      <p id="coverageNote" class="coverage" role="status"></p>
+
+      <section class="results" aria-live="polite">
+        <div class="results-header">
+          <h2>Rewatched videos</h2>
+          <span id="resultCount" class="count"></span>
+        </div>
+        <ul id="rewatchList" class="list"></ul>
+        <p id="emptyState" class="empty hidden"></p>
+      </section>
+
+      <button id="showOnboarding" type="button" class="linkish">
+        How it works
+      </button>
     </section>
 
     <footer class="credit">

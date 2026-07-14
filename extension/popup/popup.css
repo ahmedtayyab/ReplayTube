@@ -249,3 +249,74 @@ body {
 .credit a:hover {
   text-decoration: underline;
 }
+
+.onboarding {
+  margin-bottom: 4px;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.onboarding h2 {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+}
+
+.onboarding-steps {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #d5dee8;
+}
+
+.onboarding-steps strong {
+  color: var(--text);
+}
+
+.onboarding-note {
+  margin: 12px 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.btn-primary {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1a100c;
+  background: linear-gradient(135deg, var(--accent), #ff9a6b);
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.05);
+}
+
+.linkish {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  text-align: center;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.linkish:hover {
+  color: #ffb199;
+}
