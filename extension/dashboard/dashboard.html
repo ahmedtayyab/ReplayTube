@@ -11,7 +11,7 @@
       <header class="top">
         <div class="brand-block">
           <div class="brand">
-            <span class="brand-mark" aria-hidden="true"></span>
+            <img class="brand-mark" src="../icons/icon128.png" width="40" height="40" alt="" />
             <div>
               <h1>ReplayTube</h1>
               <p class="tagline">Full rewatch history — saved only on this device</p>
@@ -83,7 +83,12 @@
       </section>
 
       <p id="coverageNote" class="coverage" role="status"></p>
-      <p id="statsLine" class="stats"></p>
+      <div class="tools">
+        <p id="statsLine" class="stats"></p>
+        <button id="fixTitlesBtn" type="button" class="btn-fix">
+          Fix titles
+        </button>
+      </div>
 
       <section class="results" aria-live="polite">
         <ul id="videoList" class="list"></ul>

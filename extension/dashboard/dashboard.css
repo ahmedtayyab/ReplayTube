@@ -52,8 +52,8 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--accent), #ff9a6b);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  display: block;
+  object-fit: cover;
 }
 
 .brand h1 {
@@ -186,7 +186,42 @@ body {
 }
 
 .stats {
-  margin-bottom: 16px;
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.btn-fix {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-fix:hover:not(:disabled) {
+  border-color: #3d4b5c;
+  color: #ffb199;
+}
+
+.btn-fix:disabled {
+  opacity: 0.55;
+  cursor: wait;
 }
 
 .list {

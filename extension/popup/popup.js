@@ -96,8 +96,18 @@ function renderCoverage(data) {
 
 function renderList(data) {
   rewatchList.innerHTML = "";
-  const items = data.rewatches || [];
-  resultCount.textContent = items.length ? `${items.length}` : "";
+  const allItems = data.rewatches || [];
+  const POPUP_LIMIT = 5;
+  const items = allItems.slice(0, POPUP_LIMIT);
+
+  if (allItems.length) {
+    resultCount.textContent =
+      allItems.length > POPUP_LIMIT
+        ? `Top ${items.length} of ${allItems.length}`
+        : `${allItems.length}`;
+  } else {
+    resultCount.textContent = "";
+  }
 
   if (!data.trackingEnabled) {
     emptyState.textContent =
@@ -106,7 +116,7 @@ function renderList(data) {
     return;
   }
 
-  if (!items.length) {
+  if (!allItems.length) {
     const hasAny = data.totalWatchEvents > 0;
     emptyState.textContent = hasAny
       ? `Tracked ${data.uniqueVideos} video${data.uniqueVideos === 1 ? "" : "s"} (${data.totalWatchEvents} playthroughs) — none watched more than once in this range yet.`
@@ -132,8 +142,8 @@ function renderList(data) {
     thumb.src = `https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`;
     thumb.alt = "";
     thumb.loading = "lazy";
-    thumb.width = 96;
-    thumb.height = 54;
+    thumb.width = 88;
+    thumb.height = 50;
     thumb.addEventListener("error", () => {
       if (thumb.dataset.fallback === "1") {
         thumb.classList.add("thumb-missing");
@@ -150,21 +160,13 @@ function renderList(data) {
     title.className = "item-title";
     title.textContent = video.title;
 
-    const meta = document.createElement("div");
-    meta.className = "meta";
-
     const plays = document.createElement("span");
     plays.className = "plays";
+    const count = Number(video.count) || 0;
     plays.textContent =
-      video.count === 1
-        ? "Played 1 time"
-        : `Played ${video.count} times`;
+      count === 1 ? "Played 1 time" : `Played ${count} times`;
 
-    const dates = document.createElement("span");
-    dates.textContent = `Last: ${formatDate(video.lastWatchedAt)}`;
-
-    meta.append(plays, dates);
-    body.append(title, meta);
+    body.append(title, plays);
     link.append(thumb, body);
     li.appendChild(link);
     rewatchList.appendChild(li);

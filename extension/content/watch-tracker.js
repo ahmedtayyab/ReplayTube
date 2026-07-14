@@ -10,6 +10,28 @@
   let maxReached = 0;
   let lastLoopAt = 0;
   let videoObserver = null;
+  let shutDown = false;
+
+  function extensionAlive() {
+    try {
+      return Boolean(chrome?.runtime?.id);
+    } catch {
+      return false;
+    }
+  }
+
+  function tearDown() {
+    if (shutDown) return;
+    shutDown = true;
+    clearTimeout(debounceTimer);
+    detachVideo();
+    try {
+      videoObserver?.disconnect();
+    } catch {
+      /* ignore */
+    }
+    videoObserver = null;
+  }
 
   function getVideoIdFromUrl(url = location.href) {
     try {
@@ -25,68 +47,37 @@
     return null;
   }
 
-  function getVideoTitle() {
-    const meta = document.querySelector('meta[name="title"]');
-    if (meta?.content) return meta.content.replace(/\s*-\s*YouTube\s*$/i, "").trim();
-
-    const h1 =
-      document.querySelector("h1.ytd-watch-metadata yt-formatted-string") ||
-      document.querySelector("h1 yt-formatted-string") ||
-      document.querySelector("#title h1");
-    if (h1?.textContent?.trim()) return h1.textContent.trim();
-
-    if (document.title) {
-      return document.title.replace(/\s*-\s*YouTube\s*$/i, "").trim();
-    }
-    return "";
-  }
-
   function sendWatch(videoId, source = "navigate") {
-    const title = getVideoTitle();
+    if (shutDown || !extensionAlive()) {
+      tearDown();
+      return;
+    }
+
     const url = `https://www.youtube.com/watch?v=${videoId}`;
 
-    chrome.runtime.sendMessage(
-      {
+    try {
+      chrome.runtime.sendMessage({
         type: "RECORD_WATCH",
         payload: {
           videoId,
-          title,
+          title: "",
           url,
           watchedAt: Date.now(),
           source,
         },
-      },
-      () => {
-        void chrome.runtime.lastError;
-      }
-    );
-
-    if (source !== "navigate") return;
-
-    // Title often arrives after navigation; update label only (doesn't add a watch)
-    setTimeout(() => {
-      if (getVideoIdFromUrl() !== videoId) return;
-      const laterTitle = getVideoTitle();
-      if (!laterTitle || laterTitle === title) return;
-      chrome.runtime.sendMessage(
-        {
-          type: "RECORD_WATCH",
-          payload: {
-            videoId,
-            title: laterTitle,
-            url,
-            watchedAt: Date.now(),
-            source: "title_update",
-          },
-        },
-        () => {
-          void chrome.runtime.lastError;
-        }
-      );
-    }, 2500);
+      });
+    } catch {
+      // Extension was reloaded — old content script is dead. Refresh the tab.
+      tearDown();
+    }
   }
 
   function queueWatch() {
+    if (shutDown || !extensionAlive()) {
+      tearDown();
+      return;
+    }
+
     const videoId = getVideoIdFromUrl();
     if (!videoId) {
       detachVideo();
@@ -96,6 +87,10 @@
     lastQueuedId = videoId;
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
+      if (shutDown || !extensionAlive()) {
+        tearDown();
+        return;
+      }
       if (getVideoIdFromUrl() !== lastQueuedId) return;
       sendWatch(lastQueuedId, "navigate");
       attachToPlayer();
@@ -103,6 +98,11 @@
   }
 
   function recordLoop() {
+    if (shutDown || !extensionAlive()) {
+      tearDown();
+      return;
+    }
+
     const videoId = getVideoIdFromUrl();
     if (!videoId) return;
 
@@ -114,6 +114,11 @@
   }
 
   function onTimeUpdate(event) {
+    if (shutDown || !extensionAlive()) {
+      tearDown();
+      return;
+    }
+
     const video = event.target;
     if (!(video instanceof HTMLVideoElement)) return;
 
@@ -130,7 +135,6 @@
     const nowNearStart = t <= Math.min(LOOP_NEAR_START_S, duration * 0.12);
     const hadEnoughProgress = maxReached >= duration * LOOP_NEAR_END;
 
-    // Completed playthrough then restarted (loop button / replay / HTML5 loop)
     if (wasNearEnd && nowNearStart && hadEnoughProgress) {
       recordLoop();
     }
@@ -139,11 +143,16 @@
   }
 
   function onEnded(event) {
+    if (shutDown || !extensionAlive()) {
+      tearDown();
+      return;
+    }
+
     const video = event.target;
     if (!(video instanceof HTMLVideoElement)) return;
 
-    // YouTube often seeks back and plays again when Loop is on
     window.setTimeout(() => {
+      if (shutDown || !extensionAlive()) return;
       if (getVideoIdFromUrl() == null) return;
       if (video.paused && !video.loop) return;
       if (video.currentTime <= Math.min(LOOP_NEAR_START_S, 3)) {
@@ -154,14 +163,23 @@
 
   function detachVideo() {
     if (!boundVideo) return;
-    boundVideo.removeEventListener("timeupdate", onTimeUpdate);
-    boundVideo.removeEventListener("ended", onEnded);
+    try {
+      boundVideo.removeEventListener("timeupdate", onTimeUpdate);
+      boundVideo.removeEventListener("ended", onEnded);
+    } catch {
+      /* ignore */
+    }
     boundVideo = null;
     lastTime = 0;
     maxReached = 0;
   }
 
   function attachToPlayer() {
+    if (shutDown || !extensionAlive()) {
+      tearDown();
+      return;
+    }
+
     const video =
       document.querySelector("video.html5-main-video") ||
       document.querySelector("#movie_player video") ||
@@ -181,6 +199,10 @@
   function ensureVideoObserver() {
     if (videoObserver) return;
     videoObserver = new MutationObserver(() => {
+      if (shutDown || !extensionAlive()) {
+        tearDown();
+        return;
+      }
       if (!getVideoIdFromUrl()) return;
       attachToPlayer();
     });
@@ -191,6 +213,10 @@
   }
 
   function onNavigate() {
+    if (shutDown || !extensionAlive()) {
+      tearDown();
+      return;
+    }
     lastLoopAt = 0;
     queueWatch();
   }

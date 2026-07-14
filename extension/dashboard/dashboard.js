@@ -10,6 +10,7 @@ const pagination = document.getElementById("pagination");
 const prevPage = document.getElementById("prevPage");
 const nextPage = document.getElementById("nextPage");
 const pageLabel = document.getElementById("pageLabel");
+const fixTitlesBtn = document.getElementById("fixTitlesBtn");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 50;
@@ -205,15 +206,47 @@ function renderList() {
   }
 }
 
-async function refresh() {
+async function refresh({ forceTitleRepair = false } = {}) {
   const rangeMs = rangeToMs(rangeSelect.value);
-  const { data } = await send("GET_REWATCHES", {
-    rangeMs: rangeMs === Infinity ? null : rangeMs,
-  });
-  latestData = data;
-  page = 1;
-  renderCoverage(data);
-  renderList();
+
+  if (forceTitleRepair) {
+    fixTitlesBtn.disabled = true;
+    fixTitlesBtn.textContent = "Fixing titles…";
+    coverageNote.classList.remove("ok");
+    coverageNote.classList.add("warn");
+    coverageNote.textContent =
+      "Re-fetching correct titles from YouTube for every video…";
+  }
+
+  try {
+    const response = forceTitleRepair
+      ? await send("REPAIR_TITLES", {
+          forceAll: true,
+          rangeMs: rangeMs === Infinity ? null : rangeMs,
+        })
+      : await send("GET_REWATCHES", {
+          rangeMs: rangeMs === Infinity ? null : rangeMs,
+        });
+
+    latestData = response.data;
+    page = 1;
+    renderCoverage(response.data);
+    renderList();
+
+    if (response.repair) {
+      const { attempted, fixed, failed } = response.repair;
+      if (attempted > 0) {
+        coverageNote.classList.remove("warn");
+        coverageNote.classList.add(failed ? "warn" : "ok");
+        coverageNote.textContent = failed
+          ? `Updated ${fixed}/${attempted} titles (${failed} failed). Click Fix titles again if some still look wrong.`
+          : `Titles refreshed: ${fixed} updated.`;
+      }
+    }
+  } finally {
+    fixTitlesBtn.disabled = false;
+    fixTitlesBtn.textContent = "Fix titles";
+  }
 }
 
 function onFilterChange() {
@@ -228,6 +261,15 @@ rangeSelect.addEventListener("change", () => {
   refresh().catch((error) => {
     coverageNote.textContent = error.message;
     coverageNote.classList.add("warn");
+  });
+});
+
+fixTitlesBtn.addEventListener("click", () => {
+  refresh({ forceTitleRepair: true }).catch((error) => {
+    coverageNote.textContent = error.message;
+    coverageNote.classList.add("warn");
+    fixTitlesBtn.disabled = false;
+    fixTitlesBtn.textContent = "Fix titles";
   });
 });
 
