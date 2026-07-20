@@ -1,6 +1,6 @@
 # ReplayTube
 
-**Version 0.3.9**
+**Version 0.3.11**
 
 Chrome extension that shows which YouTube videos **you** rewatched — with thumbnails, titles, clickable links, and how many times you played them — filtered by the last X days / months / year.
 

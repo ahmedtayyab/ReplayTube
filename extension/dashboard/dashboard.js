@@ -15,6 +15,7 @@ const confirmModal = document.getElementById("confirmModal");
 const confirmMessage = document.getElementById("confirmMessage");
 const confirmCancel = document.getElementById("confirmCancel");
 const confirmDelete = document.getElementById("confirmDelete");
+const appVersion = document.getElementById("appVersion");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 50;
@@ -22,6 +23,11 @@ const PAGE_SIZE = 50;
 let latestData = null;
 let page = 1;
 let pendingDelete = null;
+
+if (appVersion) {
+  const version = chrome.runtime.getManifest()?.version;
+  appVersion.textContent = version ? `v${version}` : "";
+}
 
 function rangeToMs(value) {
   if (value === "all") return Infinity;
