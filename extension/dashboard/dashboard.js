@@ -202,15 +202,11 @@ function renderList() {
     removeBtn.type = "button";
     removeBtn.className = "btn-remove";
     removeBtn.textContent = "Remove";
+    removeBtn.dataset.videoId = video.videoId;
     removeBtn.setAttribute(
       "aria-label",
       `Remove ${video.title} from local history`
     );
-    removeBtn.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      openDeleteConfirm(video);
-    });
 
     li.append(link, removeBtn);
     videoList.appendChild(li);
@@ -271,22 +267,35 @@ async function refresh({ forceTitleRepair = false } = {}) {
 
 function openDeleteConfirm(video) {
   pendingDelete = video;
-  confirmMessage.textContent = `Remove “${video.title}” and all ${video.count} local playthrough${video.count === 1 ? "" : "s"}?`;
-  confirmModal.classList.remove("hidden");
-  confirmDelete.focus();
+  const message = `Remove “${video.title}” and all ${video.count} local playthrough${video.count === 1 ? "" : "s"} from this device?\n\nThis cannot be undone.`;
+
+  // Native confirm is reliable in extension pages; custom modal is optional enhancement
+  if (window.confirm(message)) {
+    confirmDeleteVideo().catch((error) => {
+      coverageNote.textContent = error.message || String(error);
+      coverageNote.classList.add("warn");
+    });
+  } else {
+    pendingDelete = null;
+  }
 }
 
 function closeDeleteConfirm() {
   pendingDelete = null;
+  if (!confirmModal) return;
   confirmModal.classList.add("hidden");
+  confirmModal.style.display = "none";
+  confirmModal.setAttribute("aria-hidden", "true");
 }
 
 async function confirmDeleteVideo() {
   if (!pendingDelete?.videoId) return;
 
   const video = pendingDelete;
-  confirmDelete.disabled = true;
-  confirmDelete.textContent = "Removing…";
+  if (confirmDelete) {
+    confirmDelete.disabled = true;
+    confirmDelete.textContent = "Removing…";
+  }
 
   try {
     const rangeMs = rangeToMs(rangeSelect.value);
@@ -304,11 +313,14 @@ async function confirmDeleteVideo() {
     coverageNote.classList.add("ok");
     coverageNote.textContent = `Removed “${video.title}” (${response.deletedEvents || 0} playthroughs) from this device.`;
   } catch (error) {
-    coverageNote.textContent = error.message;
+    coverageNote.textContent = error.message || String(error);
     coverageNote.classList.add("warn");
+    coverageNote.classList.remove("ok");
   } finally {
-    confirmDelete.disabled = false;
-    confirmDelete.textContent = "Remove";
+    if (confirmDelete) {
+      confirmDelete.disabled = false;
+      confirmDelete.textContent = "Remove";
+    }
   }
 }
 
@@ -336,17 +348,46 @@ fixTitlesBtn.addEventListener("click", () => {
   });
 });
 
-confirmCancel.addEventListener("click", closeDeleteConfirm);
-confirmDelete.addEventListener("click", () => {
+confirmCancel?.addEventListener("click", closeDeleteConfirm);
+confirmDelete?.addEventListener("click", () => {
   confirmDeleteVideo().catch(() => {});
 });
-confirmModal.addEventListener("click", (event) => {
+confirmModal?.addEventListener("click", (event) => {
   if (event.target?.dataset?.close === "1") closeDeleteConfirm();
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !confirmModal.classList.contains("hidden")) {
+  if (
+    event.key === "Escape" &&
+    confirmModal &&
+    !confirmModal.classList.contains("hidden")
+  ) {
     closeDeleteConfirm();
   }
+});
+
+videoList.addEventListener("click", (event) => {
+  const btn = event.target.closest?.("button.btn-remove");
+  if (!btn) return;
+  event.preventDefault();
+  event.stopPropagation();
+
+  const videoId = btn.dataset.videoId;
+  if (!videoId || !latestData) {
+    coverageNote.textContent =
+      "Could not find that video to remove. Refresh and try again.";
+    coverageNote.classList.add("warn");
+    return;
+  }
+
+  const video = getFilteredVideos(latestData).find((v) => v.videoId === videoId);
+  if (!video) {
+    coverageNote.textContent =
+      "Could not find that video to remove. Refresh and try again.";
+    coverageNote.classList.add("warn");
+    return;
+  }
+
+  openDeleteConfirm(video);
 });
 
 prevPage.addEventListener("click", () => {
