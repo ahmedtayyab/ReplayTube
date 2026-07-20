@@ -11,12 +11,17 @@ const prevPage = document.getElementById("prevPage");
 const nextPage = document.getElementById("nextPage");
 const pageLabel = document.getElementById("pageLabel");
 const fixTitlesBtn = document.getElementById("fixTitlesBtn");
+const confirmModal = document.getElementById("confirmModal");
+const confirmMessage = document.getElementById("confirmMessage");
+const confirmCancel = document.getElementById("confirmCancel");
+const confirmDelete = document.getElementById("confirmDelete");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 50;
 
 let latestData = null;
 let page = 1;
+let pendingDelete = null;
 
 function rangeToMs(value) {
   if (value === "all") return Infinity;
@@ -192,7 +197,22 @@ function renderList() {
     meta.append(plays, last, first);
     body.append(title, meta);
     link.append(thumb, body);
-    li.appendChild(link);
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "btn-remove";
+    removeBtn.textContent = "Remove";
+    removeBtn.setAttribute(
+      "aria-label",
+      `Remove ${video.title} from local history`
+    );
+    removeBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openDeleteConfirm(video);
+    });
+
+    li.append(link, removeBtn);
     videoList.appendChild(li);
   }
 
@@ -249,6 +269,49 @@ async function refresh({ forceTitleRepair = false } = {}) {
   }
 }
 
+function openDeleteConfirm(video) {
+  pendingDelete = video;
+  confirmMessage.textContent = `Remove “${video.title}” and all ${video.count} local playthrough${video.count === 1 ? "" : "s"}?`;
+  confirmModal.classList.remove("hidden");
+  confirmDelete.focus();
+}
+
+function closeDeleteConfirm() {
+  pendingDelete = null;
+  confirmModal.classList.add("hidden");
+}
+
+async function confirmDeleteVideo() {
+  if (!pendingDelete?.videoId) return;
+
+  const video = pendingDelete;
+  confirmDelete.disabled = true;
+  confirmDelete.textContent = "Removing…";
+
+  try {
+    const rangeMs = rangeToMs(rangeSelect.value);
+    const response = await send("DELETE_VIDEO", {
+      videoId: video.videoId,
+      rangeMs: rangeMs === Infinity ? null : rangeMs,
+    });
+
+    latestData = response.data;
+    closeDeleteConfirm();
+    renderCoverage(response.data);
+    renderList();
+
+    coverageNote.classList.remove("warn");
+    coverageNote.classList.add("ok");
+    coverageNote.textContent = `Removed “${video.title}” (${response.deletedEvents || 0} playthroughs) from this device.`;
+  } catch (error) {
+    coverageNote.textContent = error.message;
+    coverageNote.classList.add("warn");
+  } finally {
+    confirmDelete.disabled = false;
+    confirmDelete.textContent = "Remove";
+  }
+}
+
 function onFilterChange() {
   page = 1;
   renderList();
@@ -271,6 +334,19 @@ fixTitlesBtn.addEventListener("click", () => {
     fixTitlesBtn.disabled = false;
     fixTitlesBtn.textContent = "Fix titles";
   });
+});
+
+confirmCancel.addEventListener("click", closeDeleteConfirm);
+confirmDelete.addEventListener("click", () => {
+  confirmDeleteVideo().catch(() => {});
+});
+confirmModal.addEventListener("click", (event) => {
+  if (event.target?.dataset?.close === "1") closeDeleteConfirm();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !confirmModal.classList.contains("hidden")) {
+    closeDeleteConfirm();
+  }
 });
 
 prevPage.addEventListener("click", () => {

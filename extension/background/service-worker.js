@@ -5,6 +5,7 @@ import {
   getSettings,
   getVideoTitles,
   recordWatch,
+  removeVideo,
   setTrackingEnabled,
   setTrustedTitle,
 } from "../lib/storage.js";
@@ -244,6 +245,17 @@ async function handleMessage(message) {
           : Number(message.rangeMs);
       const data = await getRewatches(rangeMs);
       return { ok: true, data, repair };
+    }
+    case "DELETE_VIDEO": {
+      const videoId = message.videoId;
+      if (!videoId) return { ok: false, error: "missing_video_id" };
+      const result = await removeVideo(videoId);
+      const rangeMs =
+        message.rangeMs === null || message.rangeMs === undefined
+          ? Infinity
+          : Number(message.rangeMs);
+      const data = await getRewatches(rangeMs);
+      return { ok: true, ...result, data };
     }
     default:
       return { ok: false, error: "unknown_message" };

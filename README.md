@@ -1,6 +1,6 @@
 # ReplayTube
 
-**Version 0.3.5**
+**Version 0.3.9**
 
 Chrome extension that shows which YouTube videos **you** rewatched — with thumbnails, titles, clickable links, and how many times you played them — filtered by the last X days / months / year.
 
@@ -8,12 +8,14 @@ All watch data is stored **only on your device**. Nothing is uploaded. No server
 
 **Built by [Ahmad Tayyab](https://github.com/ahmedtayyab)** · [Follow on GitHub](https://github.com/ahmedtayyab)
 
+For a full design walkthrough (architecture, restrictions, and why), see [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
+
 ## Features
 
 - Opt-in local tracking (off by default)
 - First-run guide explaining how watches are saved (reopen via **How it works**)
 - Popup rewatch list with **thumbnail**, **title**, **clickable link**, and **Played N times**
-- **Full local dashboard** (new tab) for longer history: search, sort, filters, pagination
+- **Full local dashboard** (new tab) for longer history: search, sort, filters, pagination, remove video with confirm
 - Time filters: last 7 / 30 / 90 days, 6 months, 1 year, or all tracked time
 - Loop / full-replay counting when a video finishes and starts again
 - Honest coverage note when less history is available than the filter you picked

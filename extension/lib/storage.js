@@ -110,6 +110,34 @@ export async function clearAllTrustedTitles() {
   });
 }
 
+/** Delete every local watch event + trusted title for one videoId. */
+export async function removeVideo(videoId) {
+  if (!videoId) return { removed: false, deletedEvents: 0 };
+
+  return withStorageLock(async () => {
+    const data = await chrome.storage.local.get([
+      STORAGE_KEYS.watches,
+      STORAGE_KEYS.videoTitles,
+    ]);
+    const watches = Array.isArray(data.watches) ? data.watches : [];
+    const videoTitles =
+      data.videoTitles && typeof data.videoTitles === "object"
+        ? { ...data.videoTitles }
+        : {};
+
+    const nextWatches = watches.filter((w) => w.videoId !== videoId);
+    const deletedEvents = watches.length - nextWatches.length;
+    delete videoTitles[videoId];
+
+    await chrome.storage.local.set({
+      [STORAGE_KEYS.watches]: nextWatches,
+      [STORAGE_KEYS.videoTitles]: videoTitles,
+    });
+
+    return { removed: deletedEvents > 0, deletedEvents, videoId };
+  });
+}
+
 /** Canonical titles from network lookup only — never from YouTube DOM/player text. */
 export async function setTrustedTitle(videoId, title) {
   if (!videoId || !title) return { updated: false };
